@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fl-client-1
+  namespace: fl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fl-client-1
+  template:
+    metadata:
+      labels:
+        app: fl-client-1
+    spec:
+      containers:
+        - name: client
+          image: ghcr.io/kikijuju/fl-system:v1
+          imagePullPolicy: Always
+          env:
+            - name: ROLE
+              value: "client"
+            - name: SERVER_ADDR
+              value: "<AKS_LB_DNS>:8080"
+            - name: CLIENT_ID
+              value: "eks-1"
+            - name: SHARD
+              value: "1"
+            - name: TOTAL_SHARDS
+              valueFrom:
+                configMapKeyRef:
+                  name: fl-config
+                  key: TOTAL_SHARDS
+            - name: EPOCHS
+              valueFrom:
+                configMapKeyRef:
+                  name: fl-config
+                  key: EPOCHS
+            - name: SEED
+              valueFrom:
+                configMapKeyRef:
+                  name: fl-config
+                  key: SEED
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"

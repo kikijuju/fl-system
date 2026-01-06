@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fl-server
+  namespace: fl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fl-server
+  template:
+    metadata:
+      labels:
+        app: fl-server
+    spec:
+      containers:
+        - name: server
+          image: ghcr.io/kikijuju/fl-system:v1
+          imagePullPolicy: Always
+          env:
+            - name: ROLE
+              value: "server"
+            - name: RUN_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: fl-config
+                  key: RUN_ID
+            - name: ROUNDS
+              valueFrom:
+                configMapKeyRef:
+                  name: fl-config
+                  key: ROUNDS
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+---
+# (A) AKS 내부용 (DR 클라이언트는 이걸로 붙음)
+apiVersion: v1
+kind: Service
+metadata:
+  name: fl-server
+  namespace: fl
+spec:
+  type: ClusterIP
+  selector:
+    app: fl-server
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: 8080
+---
+# (B) 외부용 (EKS 클라이언트는 이걸로 붙음)
+apiVersion: v1
+kind: Service
+metadata:
+  name: fl-server-lb
+  namespace: fl
+spec:
+  type: LoadBalancer
+  selector:
+    app: fl-server
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: 8080
