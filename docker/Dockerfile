@@ -13,7 +13,10 @@ WORKDIR /app
 
 # Install deps first (layer caching)
 COPY docker/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN pip install --no-cache-dir \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    -r /app/requirements.txt
+
 
 # Copy source
 COPY src/ /app/

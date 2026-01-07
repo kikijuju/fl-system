@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: client
-          image: ghcr.io/kikijuju/fl-system:v1
+          image: ghcr.io/kikijuju/fl-system:v2
           imagePullPolicy: Always
           env:
             - name: ROLE

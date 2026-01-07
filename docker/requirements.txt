@@ -1,6 +1,8 @@
 flwr==0.18.0
 grpcio==1.43.0
 numpy
-torch
-torchvision
 azure-storage-blob
+
+# CPU-only PyTorch
+torch==2.1.0+cpu
+torchvision==0.16.0+cpu
